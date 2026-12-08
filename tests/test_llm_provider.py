@@ -1,5 +1,8 @@
 from app.core.config import settings
 from app.core.llm_provider import LLMProvider
+from app.core.logging import get_logger
+
+logger = get_logger(__name__)
 
 
 def test_nvidia_model():
@@ -9,12 +12,14 @@ def test_nvidia_model():
         api_key=settings.NVIDIA_API_KEY,
         temperature=1,
         top_p=0.95,
-        max_tokens=16384,
-        chat_template_kwargs={"enable_thinking": True},
+        max_completion_tokens=16384,
     )
     llm = provider.get_model()
-    response = llm.invoke("Say hello in one short sentence.")
-    print("Response:", response.content)
+    response = llm.invoke(
+        "Say hello in one short sentence.",
+        chat_template_kwargs={"enable_thinking": True},
+    )
+    logger.info("Response: %s", response.content)
     assert response.content
 
 
@@ -34,9 +39,10 @@ def test_nvidia_bolt_model():
         parallel_tool_calls=True,
         chat_template_kwargs={"enable_thinking": True},
     )
-    print("Bolt Response:", response.content)
+    logger.info("Bolt Response: %s", response.content)
     assert response.content
 
 
 if __name__ == "__main__":
     test_nvidia_model()
+    test_nvidia_bolt_model()
